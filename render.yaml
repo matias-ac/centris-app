@@ -6,7 +6,7 @@ services:
     region: ohio
     buildCommand: pnpm install && pnpm build
     startCommand: pnpm --filter @centris/api start
-    healthCheckPath: /api/salud
+    healthCheckPath: /api/render-keepalive
     envVars:
       - key: NODE_ENV
         value: production
