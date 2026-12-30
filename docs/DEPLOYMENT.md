@@ -9,7 +9,8 @@ Esta guía documenta el procedimiento secuencial para desplegar la arquitectura 
 > [!NOTE]
 > **Ambientes de Producción Activos**:
 > - **Frontend Web**: [https://centris-app.vercel.app](https://centris-app.vercel.app)
-> - **Backend API**: [https://centris-app.onrender.com/api/salud](https://centris-app.onrender.com/api/salud)
+> - **Backend API (Diagnóstico DB/RLS)**: [https://centris-app.onrender.com/api/salud](https://centris-app.onrender.com/api/salud)
+> - **Backend API (Keep-Alive Render Free, sin DB)**: [https://centris-app.onrender.com/api/render-keepalive](https://centris-app.onrender.com/api/render-keepalive)
 > - **Base de Datos**: Neon Serverless Postgres (`centris-db`, AWS `us-east-1`)
 
 ```mermaid
@@ -127,14 +128,14 @@ En la solapa **Environment** de Render, agregá las siguientes variables:
 
 ### 2.3. Health Check
 En la sección **Advanced** de la configuración de Render:
-- **Health Check Path**: `/api/salud`
+- **Health Check Path**: `/api/render-keepalive` *(endpoint en memoria sin consultas a Neon; ver [docs/RENDER_KEEPALIVE.md](./RENDER_KEEPALIVE.md))*
 
 Hacé clic en **"Create Web Service"**.
 Render iniciará el clonado, la instalación con `pnpm`, la compilación monorepo con `turbo` y el arranque de NestJS.
 
-Una vez que figure en verde (**Live**), probá en tu navegador la URL pública que te da Render:
+Una vez que figure en verde (**Live**), probá en tu navegador la URL pública de diagnóstico con BD que te da Render:
 ```text
-https://centris-api.onrender.com/api/salud
+https://centris-app.onrender.com/api/salud
 ```
 Debe responder con JSON indicando estado `OK`, rol activo y RLS sin bypass.
 
@@ -160,7 +161,7 @@ En la sección **Environment Variables**, agregá:
 
 | Variable | Valor |
 | :--- | :--- |
-| `NEXT_PUBLIC_API_URL` | `https://centris-api.onrender.com/api` *(la URL pública de tu API en Render terminada en `/api`)* |
+| `NEXT_PUBLIC_API_URL` | `https://centris-app.onrender.com/api` *(la URL pública de tu API en Render terminada en `/api`)* |
 | `AUTH_SECRET` | *(clave aleatoria independiente de 32 bytes generada con `openssl rand -base64 32`)* |
 | `AUTH_TRUST_HOST` | `true` |
 
@@ -190,4 +191,4 @@ Ingresá a tu dominio de Vercel (`https://centris-web.vercel.app`):
 4. **Atletas**: Navegá a `/atletas`, comprobá el listado de atletas y la ficha de uno de ellos.
 
 > [!NOTE]
-> En la capa gratuita de Render, si no hay peticiones durante 15 minutos, la instancia entra en suspensión temporal (*idle*). La primera petición posterior tardará aproximadamente 30 segundos en despertar (*cold start*). Neon, por su parte, mantiene la persistencia intacta de forma permanente.
+> En la capa gratuita de Render, si no hay peticiones durante 15 minutos, la instancia entra en suspensión temporal (*idle*). Para evitar ese *cold start* sin despertar ni consumir CU-hours de Neon, configurá un ping periódico sobre `/api/render-keepalive` siguiendo la guía dedicada en [`docs/RENDER_KEEPALIVE.md`](./RENDER_KEEPALIVE.md). Neon, por su parte, mantiene la persistencia intacta de forma permanente.
