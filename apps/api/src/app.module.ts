@@ -15,6 +15,7 @@ import { HorariosModule } from "./modules/horarios/horarios.module.js";
 import { PagosModule } from "./modules/pagos/pagos.module.js";
 import { ClasesModule } from "./modules/clases/clases.module.js";
 import { PanelModule } from "./modules/panel/panel.module.js";
+import { RenderKeepaliveModule } from "./modules/render-keepalive/render-keepalive.module.js";
 import { ReservasModule } from "./modules/reservas/reservas.module.js";
 
 @Module({
@@ -32,6 +33,7 @@ import { ReservasModule } from "./modules/reservas/reservas.module.js";
     PagosModule,
     ClasesModule,
     PanelModule,
+    RenderKeepaliveModule,
     ReservasModule
   ],
   providers: [
